@@ -531,9 +531,9 @@
         <label for="buscar">Dirección <span class="req">*</span></label>
         <div class="campo">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input id="buscar" placeholder="Escribe la calle, ej. Aguascalientes 300">
+          <input id="buscar" placeholder="Ej. Rosa 108 Nuevo Amanecer">
         </div>
-        <div class="ayuda">Escribe la calle y <b>toca una opción de la lista</b>.</div>
+        <div class="ayuda">Escribe <b>calle, número y colonia</b> como sea (con o sin acentos) y <b>toca una opción de la lista</b>.</div>
       </div>
       <div class="cargando" id="buscando">Buscando en Google Maps…</div>
       <div class="sugerencias" id="sugerencias"></div>
@@ -608,7 +608,7 @@
         <div class="cerca-ok" id="cercaOk">✅ Listo: confirmaste que es <b>otro negocio</b>. <button type="button" class="link-btn" id="btnDeshacer">Cambiar</button></div>
       </div>
     </section>
-    <footer>Los campos con * son obligatorios · v4.4</footer>
+    <footer>Los campos con * son obligatorios · v4.5</footer>
 
     <div class="barra">
       <div class="barra-in">
@@ -827,7 +827,7 @@ function buscar(t) {
   api('buscar', { texto: t }).then(function (res) {
     if (mio !== seqBusqueda) return; // respuesta vieja
     $('buscando').style.display = 'none';
-    pintarSugerencias(res, 'No se encontró. Revisa la calle o agrega la colonia / municipio.');
+    pintarSugerencias(res, 'No se encontró. Revisa cómo se escribe la calle, o usa «Usar mi ubicación» si estás en la tienda.');
   }).catch(function (e) { if (mio === seqBusqueda) { $('buscando').style.display = 'none'; fallo(e); } });
 }
 
