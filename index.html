@@ -406,6 +406,13 @@
   .en-netlify .barra { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
   .en-netlify .hoja { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   .en-netlify main { padding-bottom: 190px; }
+  .opc-dir { display: none; margin-left: 4px; }
+  .modo-gps .req-dir { display: none; }
+  .modo-gps .opc-dir { display: inline; }
+  .ajuste-banner { background: var(--navy); color: #fff; padding: 12px 14px; font-size: 16px; line-height: 1.45; }
+  .btn-listo { font-size: 19px !important; padding: 18px !important; }
+  .btn-listo.pulso { animation: pulso 1.2s ease-in-out infinite; }
+  @keyframes pulso { 0%, 100% { box-shadow: 0 0 0 0 rgba(22,163,74,.55); } 50% { box-shadow: 0 0 0 10px rgba(22,163,74,0); } }
   .ubica { display: none; margin-top: 12px; padding: 11px 13px; border-radius: 12px; font-size: 15.5px; line-height: 1.4; }
   .ubica.busca { background: #eaf0ff; color: #1a3fb4; }
   .ubica.ok { background: #e8f7ee; color: #14743a; }
@@ -547,11 +554,11 @@
         <div class="eleg-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span id="elegTitulo">Ubicación de tu GPS</span></div>
         <div class="eleg-campos">
           <div class="ayuda" id="ayudaCampos" style="margin-top:4px">Revisa los datos y <b>corrige lo que haga falta</b>.</div>
-          <label for="calleR">Calle o camino <span class="req">*</span></label>
+          <label for="calleR">Calle o camino <span class="req req-dir">*</span><span class="opc opc-dir">(si hay)</span></label>
           <input id="calleR" class="sin-ic" maxlength="80" placeholder="Ej. Simón Bolívar">
           <div class="dos">
             <div>
-              <label for="numExt">Número <span class="req">*</span></label>
+              <label for="numExt">Número <span class="req req-dir">*</span><span class="opc opc-dir">(si hay)</span></label>
               <input id="numExt" class="sin-ic" inputmode="text" maxlength="12" placeholder="Ej. 221">
             </div>
             <div>
@@ -563,17 +570,17 @@
           <button type="button" class="chip chip-sn" id="btnSN">Sin número (S/N)</button>
           <div class="error-campo" id="e_num">Escribe el número exterior, o toca "Sin número (S/N)".</div>
           <div class="error-campo" id="e_cp">El código postal debe tener 5 números (o déjalo vacío si no lo sabes).</div>
-          <label for="coloniaR">Colonia, rancho o localidad <span class="req">*</span></label>
+          <label for="coloniaR">Colonia, rancho o localidad <span class="req req-dir">*</span><span class="opc opc-dir">(si hay)</span></label>
           <input id="coloniaR" class="sin-ic" maxlength="60" placeholder="Ej. Nuevo Amanecer">
-          <label for="ciudadR">Municipio <span class="req">*</span></label>
+          <label for="ciudadR">Municipio <span class="req req-dir">*</span><span class="opc opc-dir">(si hay)</span></label>
           <input id="ciudadR" class="sin-ic" maxlength="40" placeholder="Ej. García">
           <div class="error-campo" id="e_dir2">Escribe la calle, la colonia y el municipio.</div>
           <div class="ubica" id="ubicaNum"></div>
         </div>
-        <div class="mapa-ayuda" id="ayudaG">📍 <b>Así se ve en Google Maps.</b> Si el pin rojo no está justo en la tienda, toca <b>Ajustar ubicación</b>.</div>
+        <div class="mapa-ayuda" id="ayudaG">📍 <b>Así se ve en Google Maps.</b> Si el pin rojo no está justo en la tienda, toca <b>Mover el pin</b>.</div>
         <div class="gmap" id="gmap"></div>
-        <button type="button" class="btn btn-ajustar" id="btnAjustar">✋ Ajustar ubicación</button>
-        <div class="mapa-ayuda" id="ayudaA" style="display:none">✋ <b>Arrastra el pin</b> con el dedo o <b>toca el mapa</b> justo donde está la tienda. Luego toca <b>Listo</b>.</div>
+        <button type="button" class="btn btn-ajustar" id="btnAjustar">✋ Mover el pin</button>
+        <div class="ajuste-banner" id="ayudaA" style="display:none"><b>1.</b> Arrastra el pin rojo hasta la tienda (o toca el mapa donde está).<br><b>2.</b> Toca el botón verde <b>Aceptar esta ubicación</b>.</div>
         <div class="mapa-wrap" id="mapaWrap" style="display:none">
           <div id="mapa" class="mapa"></div>
           <div class="capas" id="capas">
@@ -584,8 +591,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
           </button>
         </div>
-        <button type="button" class="btn btn-listo" id="btnListo" style="display:none">✓ Listo, ver en Google Maps</button>
-        <div class="pin-ok" id="pinOk">✅ Ubicación ajustada. Se guardará donde dejaste el pin.</div>
+        <button type="button" class="btn btn-listo" id="btnListo" style="display:none">✓ Aceptar esta ubicación</button>
+        <div class="pin-ok" id="pinOk">✅ Ubicación aceptada. Se guardará donde dejaste el pin.</div>
         <button type="button" class="btn btn-sec" id="btnCambiar">Cambiar dirección</button>
       </div>
       <div class="aviso rojo" id="avisoRojo"></div>
@@ -599,7 +606,7 @@
         <div class="cerca-ok" id="cercaOk">✅ Listo: confirmaste que es <b>otro negocio</b>. <button type="button" class="link-btn" id="btnDeshacer">Cambiar</button></div>
       </div>
     </section>
-    <footer>Los campos con * son obligatorios · v4.2</footer>
+    <footer>Los campos con * son obligatorios · v4.3</footer>
 
     <div class="barra">
       <div class="barra-in">
@@ -850,6 +857,7 @@ function elegir(r) {
   $('calleR').value = r.calle || ''; $('numExt').value = r.numero || escrito; $('coloniaR').value = r.colonia || '';
   $('cpEdit').value = r.cp || ''; $('ciudadR').value = r.ciudad || '';
   $('elegTitulo').textContent = r.origen === 'GPS' ? 'Ubicación de tu GPS' : 'Dirección de Google Maps';
+  $('elegida').classList.toggle('modo-gps', r.origen === 'GPS');
   $('ayudaCampos').innerHTML = r.origen === 'GPS' ? 'Google llenó lo que reconoce. <b>Corrige o completa</b> si hace falta; lo que no sepas puedes dejarlo vacío.' : 'Revisa los datos y <b>corrige lo que haga falta</b>.';
   $('notaNum').style.display = (r.origen === 'GPS' && r.numero) ? 'block' : 'none';
   $('ubicaNum').style.display = 'none';
@@ -941,14 +949,16 @@ $('btnAjustar').onclick = function () {
   modoAjuste(true); ponerMapa(direccion.lat, direccion.lng);
 };
 $('btnListo').onclick = function () {
-  modoAjuste(false); if (direccion) ponerGoogle(direccion.lat, direccion.lng);
+  $('btnListo').classList.remove('pulso');
+  $('ayudaA').innerHTML = '<b>1.</b> Arrastra el pin rojo hasta la tienda (o toca el mapa donde está).<br><b>2.</b> Toca el botón verde <b>Aceptar esta ubicación</b>.';
+  modoAjuste(false); if (direccion) { ponerGoogle(direccion.lat, direccion.lng); if (direccion.ajustado) mostrar('pinOk'); }
   $('gmap').scrollIntoView({ block: 'center', behavior: 'smooth' });
 };
 var timerLeer = null, seqLeer = 0;
 function moverPin(lat, lng) {
   if (!direccion) return;
   direccion.lat = Math.round(lat * 1e7) / 1e7; direccion.lng = Math.round(lng * 1e7) / 1e7; direccion.ajustado = true;
-  mostrar('pinOk');
+  if ($('mapaWrap').style.display === 'block') { $('btnListo').classList.add('pulso'); $('ayudaA').innerHTML = '📍 <b>Pin movido.</b> Si ya está en la tienda, toca el botón verde <b>Aceptar esta ubicación</b>.'; }
   if (direccion.origen === 'GPS') { clearTimeout(timerLeer); timerLeer = setTimeout(leerDireccionPin, 700); }
   else if ($('numExt').value.trim()) msgUbica('ok', '✅ Usas el pin que acomodaste a mano.');
   clearTimeout(timerRev); timerRev = setTimeout(revisar, 600);
@@ -975,11 +985,11 @@ function normNum(x) { return String(x || '').toLowerCase().replace(/[^0-9a-z]/g,
 function ubicarNumero() {
   if (!direccion) return;
   var num = $('numExt').value.trim();
-  if (!num) { $('ubicaNum').style.display = 'none'; return; }
-  if (direccion.origen === 'GPS') { msgUbica('ok', '📍 Se usa tu ubicación GPS. Si el pin no está en la tienda, usa <b>Ajustar ubicación</b>.'); return; }
+  if (!num || /^s\/?n$/i.test(num)) { return; }
   if (direccion.ajustado) { msgUbica('ok', '✅ Usas el pin que acomodaste a mano.'); return; }
   if (normNum(num) === normNum(direccion.numGoogle)) { msgUbica('ok', '✅ Pin en el número ' + esc(num) + '.'); return; }
   var d = direccion, mio = ++seqNum;
+  if (!d.calle) return;
   msgUbica('busca', 'Buscando el número ' + esc(num) + ' en Google Maps…');
   var texto = d.calle + ' ' + num + ', ' + (d.colonia ? d.colonia + ', ' : '') + (d.cp || '') + ' ' + (d.ciudad || '');
   api('buscar', { texto: texto }).then(function (res) {
@@ -990,13 +1000,13 @@ function ubicarNumero() {
       d.lat = r.lat; d.lng = r.lng; d.numGoogle = r.numero; if (r.etiqueta) d.etiqueta = r.etiqueta;
       if (!$('cpEdit').value && r.cp) { $('cpEdit').value = r.cp; d.cp = r.cp; }
       ponerGoogle(d.lat, d.lng); if (PIN && MAPA) { PIN.setLatLng([d.lat, d.lng]); MAPA.setView([d.lat, d.lng], 19); }
-      msgUbica('ok', '✅ Pin movido al número ' + esc(num) + '. Revisa que esté en la tienda.');
+      d.ajustado = false; msgUbica('ok', '✅ Pin movido al número ' + esc(num) + '. Revisa que esté en la tienda.');
       revisar();
     } else {
-      msgUbica('aviso', '⚠️ Google no tiene registrado el <b>' + esc(num) + '</b> en esta calle. Revisa el mapa: si el pin no está en la tienda, toca <b>Ajustar ubicación</b> y acomódalo.');
+      msgUbica('aviso', '⚠️ Google no tiene registrado el <b>' + esc(num) + '</b> en esta calle. ' + (d.origen === 'GPS' ? 'El pin se queda donde estás parado.' : 'Revisa el mapa') + ' Si no está en la tienda, toca <b>Mover el pin</b>.');
     }
   }).catch(function () {
-    if (mio === seqNum) msgUbica('aviso', '⚠️ No se pudo buscar el número (señal débil). Si el pin no está en la tienda, usa <b>Ajustar ubicación</b>.');
+    if (mio === seqNum) msgUbica('aviso', '⚠️ No se pudo buscar el número (señal débil). Si el pin no está en la tienda, usa <b>Mover el pin</b>.');
   });
 }
 function syncDir() {
@@ -1006,7 +1016,7 @@ function syncDir() {
   direccion.calle = $('calleR').value.trim(); direccion.colonia = $('coloniaR').value.trim(); direccion.ciudad = $('ciudadR').value.trim();
   clearTimeout(timerRev); timerRev = setTimeout(revisar, 700);
 }
-$('numExt').oninput = function () { this.dataset.manual = '1'; ocultar('e_num'); this.classList.remove('invalido'); syncDir(); clearTimeout(timerNum); timerNum = setTimeout(ubicarNumero, 900); };
+$('numExt').oninput = function () { this.dataset.manual = '1'; $('notaNum').style.display = 'none'; ocultar('e_num'); this.classList.remove('invalido'); syncDir(); clearTimeout(timerNum); timerNum = setTimeout(ubicarNumero, 900); };
 $('numExt').onblur = function () { clearTimeout(timerNum); ubicarNumero(); };
 $('cpEdit').oninput = function () { this.dataset.manual = '1'; this.value = this.value.replace(/\D/g, '').slice(0, 5); ocultar('e_cp'); this.classList.remove('invalido'); syncDir(); };
 
@@ -1076,9 +1086,9 @@ function usarPosicion(p) {
     $('gpsCoords').textContent = 'Latitud ' + lat.toFixed(6) + ' · Longitud ' + lng.toFixed(6);
     $('elegTitulo').textContent = 'Ubicación de tu GPS · precisión ±' + prec + ' m';
     var coords = '<br><span style="font-size:13.5px;opacity:.85">Latitud ' + lat.toFixed(6) + ' · Longitud ' + lng.toFixed(6) + '</span>';
-    if (prec > 40) msgUbica('aviso', '⚠️ Señal GPS débil (±' + prec + ' m). Acomoda el pin con <b>Ajustar ubicación</b>, o toca <b>Cambiar dirección</b> y vuelve a usar tu ubicación en un lugar abierto.' + coords);
+    if (prec > 40) msgUbica('aviso', '⚠️ Señal GPS débil (±' + prec + ' m). Acomoda el pin con <b>Mover el pin</b>, o toca <b>Cambiar dirección</b> y vuelve a usar tu ubicación en un lugar abierto.' + coords);
     else if (!g.calle) msgUbica('aviso', 'Google no reconoce esta calle o colonia. <b>Escríbelas a mano</b>: el pin ya está donde estás parado.' + coords);
-    else msgUbica('ok', '📍 El pin está donde estás parado. Si no está en la tienda, usa <b>Ajustar ubicación</b>.' + coords);
+    else msgUbica('ok', '📍 El pin está donde estás parado. Si no está en la tienda, usa <b>Mover el pin</b>.' + coords);
   };
   api('gps', { lat: lat, lng: lng }).then(seguir).catch(function () { seguir([]); });
 }
@@ -1140,6 +1150,7 @@ $('btnEsMismo').onclick = function () {
 
 // ---------- Guardar ----------
 $('btnGuardar').onclick = function () {
+  if ($('mapaWrap').style.display === 'block') $('btnListo').click();   // si olvidó aceptar, se acepta solo
   ocultar('errorGeneral');
   var ok = true;
   var tel = $('telefono').value.replace(/\D/g, '');
