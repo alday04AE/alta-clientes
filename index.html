@@ -386,6 +386,26 @@
   .vr-ic { font-size: 42px; margin-bottom: 8px; }
   .vr-t { font-size: 18.5px; font-weight: 800; color: var(--navy); }
   .vr-d { font-size: 16px; color: #475569; margin: 6px 0 18px; line-height: 1.4; }
+  .gps-box { margin-top: 10px; background: linear-gradient(180deg, #f2f6ff, #e9f0ff); border: 2px solid #c9d8fb; border-radius: 18px; padding: 16px; }
+  .gps-estado { font-size: 17px; font-weight: 700; color: var(--navy); line-height: 1.35; }
+  .gps-estado.bien { color: #14743a; }
+  .gps-estado.regular { color: #8a5a00; }
+  .gps-estado.mal { color: #b42318; }
+  .gps-coords { font-size: 13.5px; color: #475569; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .gps-coords:empty { display: none; }
+  .btn-gps { margin-top: 12px; background: var(--navy); color: #fff; border-radius: 14px; font-size: 17px; }
+  .btn-gps:disabled { opacity: .6; }
+  .spin-mini { display: inline-block; width: 15px; height: 15px; border: 2.5px solid currentColor; border-right-color: transparent;
+    border-radius: 50%; vertical-align: -2px; margin-right: 6px; animation: gira .7s linear infinite; }
+  .separador { display: flex; align-items: center; gap: 10px; margin: 18px 0 2px; color: #64748b; font-size: 14.5px; font-weight: 700; }
+  .separador::before, .separador::after { content: ''; flex: 1; height: 1.5px; background: #dbe2ee; }
+  .gps-sub { font-size: 14.5px; color: #475569; margin-top: 4px; }
+  .link-otra { display: block; margin: 12px auto 0; text-align: center; font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
+  .nota-num { display: none; font-size: 14.5px; color: #8a5a00; background: #fff6e0; border-radius: 10px; padding: 8px 11px; margin-top: 8px; }
+  .chip-sn { margin-top: 10px; }
+  .en-netlify .barra { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .en-netlify .hoja { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .en-netlify main { padding-bottom: 190px; }
   .ubica { display: none; margin-top: 12px; padding: 11px 13px; border-radius: 12px; font-size: 15.5px; line-height: 1.4; }
   .ubica.busca { background: #eaf0ff; color: #1a3fb4; }
   .ubica.ok { background: #e8f7ee; color: #14743a; }
@@ -495,49 +515,60 @@
     </section>
 
     <!-- PASO 3 -->
-    <section class="card">
-      <div class="card-h"><div class="paso">3</div><div><h2>Ubicación</h2><span>Se toma directo de Google Maps</span></div></div>
+    <section class="card" id="cardUbic">
+      <div class="card-h"><div class="paso">3</div><div><h2>Ubicación del cliente</h2><span>Busca la dirección o usa tu ubicación</span></div></div>
 
-      <label for="buscar">Dirección <span class="req">*</span></label>
-      <div class="campo">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="buscar" placeholder="Escribe la calle, ej. Aguascalientes 300">
+      <div id="zonaElegir">
+        <label for="buscar">Dirección <span class="req">*</span></label>
+        <div class="campo">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="buscar" placeholder="Escribe la calle, ej. Aguascalientes 300">
+        </div>
+        <div class="ayuda">Escribe la calle y <b>toca una opción de la lista</b>.</div>
       </div>
-      <div class="ayuda">Escribe la calle y <b>toca una opción de la lista</b>. El número exterior lo confirmas después.</div>
       <div class="cargando" id="buscando">Buscando en Google Maps…</div>
       <div class="sugerencias" id="sugerencias"></div>
-      <div class="aviso amarillo" id="gpsAviso"></div>
-      <button type="button" class="btn btn-sec" id="btnGps">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
-        Usar mi ubicación actual
-      </button>
-      <div class="error-campo" id="e_direccion">Elige una dirección de la lista de Google Maps.</div>
+      <div id="zonaGps">
+        <div class="separador"><span>o también</span></div>
+        <div class="gps-box">
+          <div class="gps-estado" id="gpsEstado">¿Estás parado en la tienda? Usa tu ubicación exacta.</div>
+          <div class="gps-sub" id="gpsSub">Ideal para ranchos, colonias nuevas o calles que Google no encuentra.</div>
+          <div class="gps-coords" id="gpsCoords"></div>
+          <button type="button" class="btn btn-gps" id="btnGps">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+            <span id="btnGpsTxt">Usar mi ubicación (donde estoy parado)</span>
+          </button>
+        </div>
+        <div class="aviso amarillo" id="gpsAviso"></div>
+      </div>
+      <div class="error-campo" id="e_direccion">Falta la ubicación: elige una dirección de la lista o toca "Usar mi ubicación".</div>
 
       <div class="elegida" id="elegida">
-        <div class="eleg-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Dirección verificada</div>
-        <table>
-          <tr><td>Calle</td><td id="d_calle"></td></tr>
-          <tr><td>Colonia</td><td id="d_colonia"></td></tr>
-          <tr><td>Municipio</td><td id="d_ciudad"></td></tr>
-        </table>
+        <div class="eleg-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span id="elegTitulo">Ubicación de tu GPS</span></div>
         <div class="eleg-campos">
+          <div class="ayuda" id="ayudaCampos" style="margin-top:4px">Revisa los datos y <b>corrige lo que haga falta</b>.</div>
+          <label for="calleR">Calle o camino <span class="req">*</span></label>
+          <input id="calleR" class="sin-ic" maxlength="80" placeholder="Ej. Simón Bolívar">
           <div class="dos">
             <div>
               <label for="numExt">Número <span class="req">*</span></label>
               <input id="numExt" class="sin-ic" inputmode="text" maxlength="12" placeholder="Ej. 221">
             </div>
             <div>
-              <label for="cpEdit">Código postal <span class="req">*</span></label>
+              <label for="cpEdit">Código postal</label>
               <input id="cpEdit" class="sin-ic" inputmode="numeric" maxlength="5" placeholder="66000">
             </div>
           </div>
-          <div class="error-campo" id="e_num">Escribe el número exterior.</div>
-          <div class="error-campo" id="e_cp">El código postal debe tener 5 números.</div>
+          <div class="nota-num" id="notaNum">El número lo sugiere Google por cercanía: <b>confírmalo</b> con el de la tienda.</div>
+          <button type="button" class="chip chip-sn" id="btnSN">Sin número (S/N)</button>
+          <div class="error-campo" id="e_num">Escribe el número exterior, o toca "Sin número (S/N)".</div>
+          <div class="error-campo" id="e_cp">El código postal debe tener 5 números (o déjalo vacío si no lo sabes).</div>
+          <label for="coloniaR">Colonia, rancho o localidad <span class="req">*</span></label>
+          <input id="coloniaR" class="sin-ic" maxlength="60" placeholder="Ej. Nuevo Amanecer">
+          <label for="ciudadR">Municipio <span class="req">*</span></label>
+          <input id="ciudadR" class="sin-ic" maxlength="40" placeholder="Ej. García">
+          <div class="error-campo" id="e_dir2">Escribe la calle, la colonia y el municipio.</div>
           <div class="ubica" id="ubicaNum"></div>
-          <div id="colManual" style="display:none">
-            <label for="coloniaManual">Colonia <span class="req">*</span></label>
-            <input id="coloniaManual" class="sin-ic" placeholder="Google no trajo la colonia, escríbela">
-          </div>
         </div>
         <div class="mapa-ayuda" id="ayudaG">📍 <b>Así se ve en Google Maps.</b> Si el pin rojo no está justo en la tienda, toca <b>Ajustar ubicación</b>.</div>
         <div class="gmap" id="gmap"></div>
@@ -568,7 +599,7 @@
         <div class="cerca-ok" id="cercaOk">✅ Listo: confirmaste que es <b>otro negocio</b>. <button type="button" class="link-btn" id="btnDeshacer">Cambiar</button></div>
       </div>
     </section>
-    <footer>Los campos con * son obligatorios · v3.7</footer>
+    <footer>Los campos con * son obligatorios · v4.2</footer>
 
     <div class="barra">
       <div class="barra-in">
@@ -653,6 +684,7 @@
 </form>
 </main>
 <script>
+if (/netlify\.app$/i.test(location.hostname)) document.documentElement.className += ' en-netlify';
 window.onerror = function (msg, src, linea) {
   var c = document.getElementById('cardCarga');
   if (c && c.style.display !== 'none') c.innerHTML = '<b>Error al abrir el formulario</b><br><small>' + String(msg).replace(/</g, '&lt;') +
@@ -814,19 +846,19 @@ function elegir(r) {
   direccion = r;
   direccion.numGoogle = r.numero || '';
   $('sugerencias').style.display = 'none';
-  $('buscar').value = r.etiqueta;
-  $('d_calle').textContent = r.calle;
-  $('d_colonia').textContent = r.colonia || '—'; $('d_ciudad').textContent = r.ciudad;
-  $('numExt').value = r.numero || escrito; $('cpEdit').value = r.cp || ''; $('ubicaNum').style.display = 'none';
-  $('colManual').style.display = r.colonia ? 'none' : 'block';
-  $('coloniaManual').value = '';
-  ocultar('e_num'); ocultar('e_cp'); ocultar('pinOk'); ocultar('gpsAviso');
+  $('buscar').value = ''; mostrarBusqueda(false);
+  $('calleR').value = r.calle || ''; $('numExt').value = r.numero || escrito; $('coloniaR').value = r.colonia || '';
+  $('cpEdit').value = r.cp || ''; $('ciudadR').value = r.ciudad || '';
+  $('elegTitulo').textContent = r.origen === 'GPS' ? 'Ubicación de tu GPS' : 'Dirección de Google Maps';
+  $('ayudaCampos').innerHTML = r.origen === 'GPS' ? 'Google llenó lo que reconoce. <b>Corrige o completa</b> si hace falta; lo que no sepas puedes dejarlo vacío.' : 'Revisa los datos y <b>corrige lo que haga falta</b>.';
+  $('notaNum').style.display = (r.origen === 'GPS' && r.numero) ? 'block' : 'none';
+  $('ubicaNum').style.display = 'none';
+  ['e_num', 'e_cp', 'e_dir2', 'pinOk', 'gpsAviso', 'e_direccion'].forEach(ocultar);
+  ['calleR', 'numExt', 'coloniaR', 'cpEdit', 'ciudadR'].forEach(function (id) { $(id).classList.remove('invalido'); $(id).dataset.manual = ''; });
   $('elegida').style.display = 'block';
-  $('buscar').parentNode.style.display = 'none';
-  ocultar('e_direccion');
+  syncDir();
   modoAjuste(false); ponerGoogle(r.lat, r.lng);
-  if (!r.numero) setTimeout(function () { $('numExt').focus(); }, 150);
-  if (!r.numero && escrito) { direccion.numero = escrito; ubicarNumero(); }
+  if (r.origen !== 'GPS' && !r.numero && escrito) ubicarNumero();
   revisar();
 }
 
@@ -836,10 +868,9 @@ function limpiarDireccion() {
   ocultar('avisoRojo'); ocultar('avisoAmarillo'); $('confirmaDistinto').checked = false;
 }
 
-$('btnCambiar').onclick = function () {
-  limpiarDireccion();
-  $('buscar').parentNode.style.display = 'block'; $('buscar').value = ''; ocultar('pinOk'); $('buscar').focus();
-};
+$('btnCambiar').onclick = function () { limpiarDireccion(); ocultar('pinOk'); mostrarBusqueda(true); resetGps(); setTimeout(function () { $('buscar').focus(); }, 100); };
+$('btnSN').onclick = function () { $('numExt').value = 'S/N'; ocultar('e_num'); $('numExt').classList.remove('invalido'); $('notaNum').style.display = 'none'; syncDir(); };
+['calleR', 'coloniaR', 'ciudadR'].forEach(function (id) { $(id).oninput = function () { this.dataset.manual = '1'; ocultar('e_dir2'); this.classList.remove('invalido'); syncDir(); }; });
 
 // ---------- GPS ----------
 
@@ -913,11 +944,29 @@ $('btnListo').onclick = function () {
   modoAjuste(false); if (direccion) ponerGoogle(direccion.lat, direccion.lng);
   $('gmap').scrollIntoView({ block: 'center', behavior: 'smooth' });
 };
+var timerLeer = null, seqLeer = 0;
 function moverPin(lat, lng) {
   if (!direccion) return;
   direccion.lat = Math.round(lat * 1e7) / 1e7; direccion.lng = Math.round(lng * 1e7) / 1e7; direccion.ajustado = true;
-  mostrar('pinOk'); if ($('numExt').value.trim()) msgUbica('ok', '✅ Usas el pin que acomodaste a mano.');
+  mostrar('pinOk');
+  if (direccion.origen === 'GPS') { clearTimeout(timerLeer); timerLeer = setTimeout(leerDireccionPin, 700); }
+  else if ($('numExt').value.trim()) msgUbica('ok', '✅ Usas el pin que acomodaste a mano.');
   clearTimeout(timerRev); timerRev = setTimeout(revisar, 600);
+}
+/** Lee la dirección de Google en el punto donde quedó el pin y llena lo que no se escribió a mano. */
+function leerDireccionPin() {
+  var d = direccion, mio = ++seqLeer;
+  msgUbica('busca', '<span class="spin-mini"></span> Leyendo la dirección donde dejaste el pin…');
+  api('gps', { lat: d.lat, lng: d.lng }).then(function (res) {
+    if (mio !== seqLeer || d !== direccion) return;
+    var g = (res && res[0]) || {};
+    var poner = function (id, v) { if ($(id).dataset.manual !== '1') $(id).value = v || ''; };
+    poner('calleR', g.calle); poner('numExt', g.numero); poner('coloniaR', g.colonia); poner('cpEdit', g.cp); poner('ciudadR', g.ciudad);
+    $('notaNum').style.display = g.numero && $('numExt').dataset.manual !== '1' ? 'block' : 'none';
+    if (g.etiqueta) d.etiqueta = g.etiqueta;
+    syncDir();
+    msgUbica('ok', g.calle ? '✅ Dirección actualizada según el pin.' : '✅ Pin guardado. Google no reconoce esta calle: puedes escribirla o dejarla vacía.');
+  }).catch(function () { if (mio === seqLeer) msgUbica('ok', '✅ Pin guardado donde lo dejaste.'); });
 }
 // Vuelve a preguntarle a Google por "calle + número" para mover el pin al número correcto
 var seqNum = 0, timerNum = null;
@@ -954,11 +1003,12 @@ function syncDir() {
   if (!direccion) return;
   direccion.numero = $('numExt').value.trim();
   direccion.cp = $('cpEdit').value.replace(/\D/g, '').slice(0, 5);
+  direccion.calle = $('calleR').value.trim(); direccion.colonia = $('coloniaR').value.trim(); direccion.ciudad = $('ciudadR').value.trim();
   clearTimeout(timerRev); timerRev = setTimeout(revisar, 700);
 }
-$('numExt').oninput = function () { ocultar('e_num'); this.classList.remove('invalido'); syncDir(); clearTimeout(timerNum); timerNum = setTimeout(ubicarNumero, 900); };
+$('numExt').oninput = function () { this.dataset.manual = '1'; ocultar('e_num'); this.classList.remove('invalido'); syncDir(); clearTimeout(timerNum); timerNum = setTimeout(ubicarNumero, 900); };
 $('numExt').onblur = function () { clearTimeout(timerNum); ubicarNumero(); };
-$('cpEdit').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 5); ocultar('e_cp'); this.classList.remove('invalido'); syncDir(); };
+$('cpEdit').oninput = function () { this.dataset.manual = '1'; this.value = this.value.replace(/\D/g, '').slice(0, 5); ocultar('e_cp'); this.classList.remove('invalido'); syncDir(); };
 
 // ---------- GPS con instrucciones claras ----------
 function esIOS() { return /iPhone|iPad|iPod/i.test(navigator.userAgent); }
@@ -983,28 +1033,61 @@ function avisoGps(codigo) {
   t += '<br><br>Mientras tanto puedes <b>escribir la calle</b> arriba y luego mover el pin en el mapa.';
   $('gpsAviso').innerHTML = t; mostrar('gpsAviso');
 }
-function pedirGps(alta) {
-  navigator.geolocation.getCurrentPosition(function (p) {
-    $('buscando').textContent = 'Buscando la dirección…';
-    api('gps', { lat: p.coords.latitude, lng: p.coords.longitude }).then(function (res) {
-      $('buscando').style.display = 'none'; $('buscando').textContent = 'Buscando en Google Maps…';
-      limpiarDireccion(); $('buscar').parentNode.style.display = 'block';
-      pintarSugerencias(res, 'No se encontró dirección en esta ubicación. Escribe la calle.');
-    }).catch(function (e) { $('buscando').style.display = 'none'; $('buscando').textContent = 'Buscando en Google Maps…'; fallo(e); });
-  }, function (err) {
-    if (alta && err && err.code !== 1) { pedirGps(false); return; }   // reintento con precisión normal
-    $('buscando').style.display = 'none'; $('buscando').textContent = 'Buscando en Google Maps…';
-    avisoGps(err ? err.code : 3);
-  }, alta ? { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 } : { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 });
+// ---------- GPS automático: toma la mejor posición en unos segundos ----------
+var gpsIntentado = false, watchId = null;
+function mostrarBusqueda(on) {
+  $('zonaElegir').style.display = on ? 'block' : 'none';
+  $('zonaGps').style.display = on ? 'block' : 'none';
 }
-
-$('btnGps').onclick = function () {
+function estadoGps(clase, html) { var b = $('gpsEstado'); b.className = 'gps-estado ' + clase; b.innerHTML = html; }
+function tomarUbicacion() {
   ocultar('gpsAviso');
-  if (!navigator.geolocation || (window.isSecureContext === false)) { avisoGps(1); return; }
+  if (!navigator.geolocation || window.isSecureContext === false) { estadoGps('mal', '📍 Este teléfono no permite usar el GPS aquí.'); avisoGps(1); mostrarBusqueda(true); return; }
+  gpsIntentado = true;
   if (enApp()) { $('gpsAviso').innerHTML = '<b>Estás dentro de otra app.</b> Si la ubicación no funciona, abre la liga en ' + (esIOS() ? 'Safari' : 'Chrome') + '.'; mostrar('gpsAviso'); }
-  $('buscando').style.display = 'block'; $('buscando').textContent = 'Obteniendo tu ubicación…';
-  pedirGps(true);
-};
+  estadoGps('busca', '<span class="spin-mini"></span> Buscando tu ubicación…'); $('gpsSub').style.display = 'none';
+  $('btnGps').disabled = true;
+  var mejor = null, fin = false, tLim = null;
+  var parar = function () { if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; } clearTimeout(tLim); $('btnGps').disabled = false; };
+  var terminar = function () { if (fin) return; fin = true; parar(); if (mejor) usarPosicion(mejor); };
+  tLim = setTimeout(function () {
+    if (mejor) { terminar(); return; }
+    fin = true; parar(); estadoGps('mal', '📍 No se pudo obtener tu ubicación'); avisoGps(3); mostrarBusqueda(true);
+  }, 15000);
+  watchId = navigator.geolocation.watchPosition(function (p) {
+    if (!mejor || p.coords.accuracy < mejor.coords.accuracy) mejor = p;
+    estadoGps('busca', '<span class="spin-mini"></span> Afinando tu ubicación… ±' + Math.round(mejor.coords.accuracy) + ' m');
+    if (mejor.coords.accuracy <= 15) terminar();            // ya es muy precisa
+    else if (!tLim2) tLim2 = setTimeout(terminar, 6000);    // si no mejora, usa la mejor en 6 s
+  }, function (err) {
+    if (mejor) { terminar(); return; }
+    fin = true; parar(); estadoGps('mal', '📍 No se pudo obtener tu ubicación'); avisoGps(err ? err.code : 3); mostrarBusqueda(true);
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  var tLim2 = null;
+}
+function usarPosicion(p) {
+  var lat = Math.round(p.coords.latitude * 1e7) / 1e7, lng = Math.round(p.coords.longitude * 1e7) / 1e7, prec = Math.round(p.coords.accuracy || 0);
+  estadoGps('busca', '<span class="spin-mini"></span> Buscando la dirección…');
+  var seguir = function (res) {
+    var g = (res && res[0]) || {};
+    elegir({ calle: g.calle || '', numero: g.numero || '', colonia: g.colonia || '', cp: g.cp || '', ciudad: g.ciudad || '', estado: g.estado || '',
+      lat: lat, lng: lng, origen: 'GPS', precision: prec, etiqueta: g.etiqueta || '' });
+    estadoGps(prec > 40 ? 'regular' : 'bien', (prec > 40 ? '⚠️ Ubicación tomada, pero la señal está débil' : '✅ Ubicación tomada') + ' · precisión ±' + prec + ' m');
+    $('gpsCoords').textContent = 'Latitud ' + lat.toFixed(6) + ' · Longitud ' + lng.toFixed(6);
+    $('elegTitulo').textContent = 'Ubicación de tu GPS · precisión ±' + prec + ' m';
+    var coords = '<br><span style="font-size:13.5px;opacity:.85">Latitud ' + lat.toFixed(6) + ' · Longitud ' + lng.toFixed(6) + '</span>';
+    if (prec > 40) msgUbica('aviso', '⚠️ Señal GPS débil (±' + prec + ' m). Acomoda el pin con <b>Ajustar ubicación</b>, o toca <b>Cambiar dirección</b> y vuelve a usar tu ubicación en un lugar abierto.' + coords);
+    else if (!g.calle) msgUbica('aviso', 'Google no reconoce esta calle o colonia. <b>Escríbelas a mano</b>: el pin ya está donde estás parado.' + coords);
+    else msgUbica('ok', '📍 El pin está donde estás parado. Si no está en la tienda, usa <b>Ajustar ubicación</b>.' + coords);
+  };
+  api('gps', { lat: lat, lng: lng }).then(seguir).catch(function () { seguir([]); });
+}
+$('btnGps').onclick = function () { tomarUbicacion(); };
+// Se toma automáticamente al llegar al paso de Ubicación
+function resetGps() {
+  $('gpsCoords').textContent = ''; $('btnGpsTxt').textContent = 'Usar mi ubicación (donde estoy parado)';
+  estadoGps('', '¿Estás parado en la tienda? Usa tu ubicación exacta.'); $('gpsSub').style.display = 'block'; ocultar('gpsAviso');
+}
 
 // ---------- Duplicados ----------
 function revisar() {
@@ -1051,7 +1134,7 @@ $('btnEsOtro').onclick = function () {
 $('btnDeshacer').onclick = function () { $('confirmaDistinto').checked = false; $('cercaBtns').style.display = 'grid'; $('cercaOk').style.display = 'none'; };
 $('btnEsMismo').onclick = function () {
   $('confirmaDistinto').checked = false;
-  limpiarDireccion(); $('buscar').parentNode.style.display = 'block'; $('buscar').value = '';
+  limpiarDireccion(); mostrarBusqueda(true); resetGps(); $('buscar').value = '';
   mostrarError('No se registró. Si es un cliente que ya existe, búscalo en la pestaña "Buscar cliente".');
 };
 
@@ -1068,16 +1151,19 @@ $('btnGuardar').onclick = function () {
   if (!direccion) { mostrar('e_direccion'); ok = false; }
   else {
     syncDir();
-    if (!direccion.numero) { mostrar('e_num'); $('numExt').classList.add('invalido'); ok = false; }
-    if (!/^\d{5}$/.test(direccion.cp)) { mostrar('e_cp'); $('cpEdit').classList.add('invalido'); ok = false; }
-    if (!direccion.colonia && $('coloniaManual').value.trim().length < 3) { mostrarError('Escribe la colonia.'); ok = false; }
+    var gps = direccion.origen === 'GPS';
+    if (!direccion.numero && !gps) { mostrar('e_num'); $('numExt').classList.add('invalido'); ok = false; }
+    if (direccion.cp && !/^\d{5}$/.test(direccion.cp)) { mostrar('e_cp'); $('cpEdit').classList.add('invalido'); ok = false; }
+    if (!gps) ['calleR', 'coloniaR', 'ciudadR'].forEach(function (id) { if ($(id).value.trim().length < 2) { $(id).classList.add('invalido'); mostrar('e_dir2'); ok = false; } });
   }
   if (bloqueado) { mostrarError('Este cliente ya existe. Revisa el aviso rojo.'); ok = false; }
   if (!$('avisoAmarillo').style.display.match(/none|^$/) && !$('confirmaDistinto').checked) { mostrarError('Hay un cliente muy cerca: contesta si es otro negocio.'); $('avisoAmarillo').scrollIntoView({ block: 'center' }); ok = false; }
   if (!ok) { var p = document.querySelector('.error-campo[style*="block"]'); if (p) p.scrollIntoView({ block: 'center' }); return; }
 
   var dir = JSON.parse(JSON.stringify(direccion));
-  if (!dir.colonia) dir.colonia = $('coloniaManual').value.trim();
+  if (dir.origen === 'GPS') {   // con GPS se guarda aunque Google no reconozca la calle o colonia
+    dir.calle = dir.calle || 'Sin calle'; dir.numero = dir.numero || 'S/N'; dir.colonia = dir.colonia || 'Sin colonia'; dir.ciudad = dir.ciudad || 'Sin municipio';
+  }
   pendiente = { vendedor: $('vendedor').value, ruta: $('ruta').value, frecuencia: frecuencia,
     nombre: $('nombre').value.trim(), encargado: $('encargado').value.trim(), telefono: tel, direccion: dir,
     confirmaDistinto: $('confirmaDistinto').checked, idEnvio: idEnvio, notas: $('notas').value.trim() };
@@ -1092,7 +1178,7 @@ function abrirResumen(d) {
   var tel = d.telefono.replace(/^(\d{2})(\d{4})(\d{4})$/, '$1 $2 $3');
   var filas = [['Negocio', d.nombre], ['Encargado', d.encargado || 'No lo dio'], ['Teléfono', tel || 'No lo dio'],
     ['Dirección', d.direccion.calle + ' ' + d.direccion.numero], ['Colonia', d.direccion.colonia],
-    ['C.P. / Mpio.', d.direccion.cp + ' · ' + d.direccion.ciudad], ['Vendedor', d.vendedor]];
+    ['C.P. / Mpio.', (d.direccion.cp || 'Sin C.P.') + ' · ' + d.direccion.ciudad], ['Vendedor', d.vendedor]];
   if (d.notas) filas.push(['Notas', d.notas]);
   $('resumen').innerHTML = filas.map(function (x) { return '<div class="fila"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div></div>'; }).join('');
   $('modal').classList.add('abierto');
@@ -1125,7 +1211,8 @@ function enviar(datos) {
 $('btnOtro').onclick = function () {
   ['nombre', 'encargado', 'telefono', 'buscar', 'notas'].forEach(function (id) { $(id).value = ''; });
   frecuencia = ''; pintarFrecuencias();
-  limpiarDireccion(); $('buscar').parentNode.style.display = 'block'; $('sugerencias').style.display = 'none';
+  limpiarDireccion(); mostrarBusqueda(false); $('sugerencias').style.display = 'none';
+  gpsIntentado = false; resetGps();
   $('exito').style.display = 'none'; $('formulario').style.display = 'block'; ocultar('errorGeneral');
   window.scrollTo(0, 0);
 };
