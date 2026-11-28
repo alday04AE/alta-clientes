@@ -413,6 +413,8 @@
   .btn-listo { font-size: 19px !important; padding: 18px !important; }
   .btn-listo.pulso { animation: pulso 1.2s ease-in-out infinite; }
   @keyframes pulso { 0%, 100% { box-shadow: 0 0 0 0 rgba(22,163,74,.55); } 50% { box-shadow: 0 0 0 10px rgba(22,163,74,0); } }
+  .vacios-ok { line-height: 1.45; }
+  .modo-gps .chip-sn { display: none; }
   .ubica { display: none; margin-top: 12px; padding: 11px 13px; border-radius: 12px; font-size: 15.5px; line-height: 1.4; }
   .ubica.busca { background: #eaf0ff; color: #1a3fb4; }
   .ubica.ok { background: #e8f7ee; color: #14743a; }
@@ -606,7 +608,7 @@
         <div class="cerca-ok" id="cercaOk">✅ Listo: confirmaste que es <b>otro negocio</b>. <button type="button" class="link-btn" id="btnDeshacer">Cambiar</button></div>
       </div>
     </section>
-    <footer>Los campos con * son obligatorios · v4.3</footer>
+    <footer>Los campos con * son obligatorios · v4.4</footer>
 
     <div class="barra">
       <div class="barra-in">
@@ -858,6 +860,10 @@ function elegir(r) {
   $('cpEdit').value = r.cp || ''; $('ciudadR').value = r.ciudad || '';
   $('elegTitulo').textContent = r.origen === 'GPS' ? 'Ubicación de tu GPS' : 'Dirección de Google Maps';
   $('elegida').classList.toggle('modo-gps', r.origen === 'GPS');
+  var ph = r.origen === 'GPS'
+    ? { calleR: 'Se guardará como: Sin calle', numExt: 'S/N', coloniaR: 'Se guardará como: Sin colonia', ciudadR: 'Se guardará como: Sin municipio', cpEdit: 'Opcional' }
+    : { calleR: 'Ej. Simón Bolívar', numExt: 'Ej. 221', coloniaR: 'Ej. Nuevo Amanecer', ciudadR: 'Ej. García', cpEdit: '66000' };
+  Object.keys(ph).forEach(function (id) { $(id).placeholder = ph[id]; });
   $('ayudaCampos').innerHTML = r.origen === 'GPS' ? 'Google llenó lo que reconoce. <b>Corrige o completa</b> si hace falta; lo que no sepas puedes dejarlo vacío.' : 'Revisa los datos y <b>corrige lo que haga falta</b>.';
   $('notaNum').style.display = (r.origen === 'GPS' && r.numero) ? 'block' : 'none';
   $('ubicaNum').style.display = 'none';
@@ -975,7 +981,7 @@ function leerDireccionPin() {
     $('notaNum').style.display = g.numero && $('numExt').dataset.manual !== '1' ? 'block' : 'none';
     if (g.etiqueta) d.etiqueta = g.etiqueta;
     syncDir();
-    msgUbica('ok', g.calle ? '✅ Dirección actualizada según el pin.' : '✅ Pin guardado. Google no reconoce esta calle: puedes escribirla o dejarla vacía.');
+    msgUbica('ok', textoVacios() || '✅ Dirección actualizada según el pin.');
   }).catch(function () { if (mio === seqLeer) msgUbica('ok', '✅ Pin guardado donde lo dejaste.'); });
 }
 // Vuelve a preguntarle a Google por "calle + número" para mover el pin al número correcto
@@ -1075,6 +1081,18 @@ function tomarUbicacion() {
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   var tLim2 = null;
 }
+/** Mensaje claro cuando Google no detecta calle / colonia: no pasa nada, se guarda igual con el pin. */
+function textoVacios() {
+  var falta = [];
+  if (!$('calleR').value.trim()) falta.push('calle');
+  if (!$('numExt').value.trim()) falta.push('número');
+  if (!$('coloniaR').value.trim()) falta.push('colonia');
+  if (!$('ciudadR').value.trim()) falta.push('municipio');
+  if (!falta.length) return '';
+  return '<div class="vacios-ok">✅ <b>Aquí Google no detecta ' + falta.join(', ').replace(/, ([^,]*)$/, ' ni $1') + ', y no pasa nada.</b><br>' +
+    'El cliente se guarda con tu <b>ubicación exacta</b>. Los campos vacíos se llenan solos (Sin calle, S/N, Sin colonia). ' +
+    'No tienes que escribir nada: solo toca <b>Guardar cliente</b>.</div>';
+}
 function usarPosicion(p) {
   var lat = Math.round(p.coords.latitude * 1e7) / 1e7, lng = Math.round(p.coords.longitude * 1e7) / 1e7, prec = Math.round(p.coords.accuracy || 0);
   estadoGps('busca', '<span class="spin-mini"></span> Buscando la dirección…');
@@ -1086,9 +1104,8 @@ function usarPosicion(p) {
     $('gpsCoords').textContent = 'Latitud ' + lat.toFixed(6) + ' · Longitud ' + lng.toFixed(6);
     $('elegTitulo').textContent = 'Ubicación de tu GPS · precisión ±' + prec + ' m';
     var coords = '<br><span style="font-size:13.5px;opacity:.85">Latitud ' + lat.toFixed(6) + ' · Longitud ' + lng.toFixed(6) + '</span>';
-    if (prec > 40) msgUbica('aviso', '⚠️ Señal GPS débil (±' + prec + ' m). Acomoda el pin con <b>Mover el pin</b>, o toca <b>Cambiar dirección</b> y vuelve a usar tu ubicación en un lugar abierto.' + coords);
-    else if (!g.calle) msgUbica('aviso', 'Google no reconoce esta calle o colonia. <b>Escríbelas a mano</b>: el pin ya está donde estás parado.' + coords);
-    else msgUbica('ok', '📍 El pin está donde estás parado. Si no está en la tienda, usa <b>Mover el pin</b>.' + coords);
+    if (prec > 40) msgUbica('aviso', '⚠️ Señal GPS débil (±' + prec + ' m). Acomoda el pin con <b>Mover el pin</b>, o toca <b>Cambiar dirección</b> y vuelve a usar tu ubicación en un lugar abierto.' + (textoVacios() ? '<br><br>' + textoVacios() : '') + coords);
+    else msgUbica('ok', (textoVacios() || '📍 El pin está donde estás parado.') + (textoVacios() ? '' : ' Si no está en la tienda, usa <b>Mover el pin</b>.') + coords);
   };
   api('gps', { lat: lat, lng: lng }).then(seguir).catch(function () { seguir([]); });
 }
